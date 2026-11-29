@@ -78,6 +78,9 @@ web_modules/
 .next
 out
 
+# Local footage and screenshots for Remotion
+/public/local/
+
 # Nuxt.js build / generate output
 .nuxt
 dist
