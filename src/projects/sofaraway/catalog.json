@@ -5,5 +5,19 @@
     "previewSlug": "hellorun-preview",
     "stillFrame": 36,
     "durationInSeconds": 5
+  },
+  "aiAssistedDevelopmentOverlay": {
+    "id": "AiAssistedDevelopmentOverlay",
+    "slug": "ai-assisted-development-overlay",
+    "previewSlug": "ai-assisted-development-preview",
+    "stillFrame": 105,
+    "durationInSeconds": 5
+  },
+  "toyReleasePackageOverlay": {
+    "id": "ToyReleasePackageOverlay",
+    "slug": "toy-release-package-overlay",
+    "previewSlug": "toy-release-package-preview",
+    "stillFrame": 135,
+    "durationInSeconds": 5
   }
 }

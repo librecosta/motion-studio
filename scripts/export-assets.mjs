@@ -25,7 +25,6 @@ if ((preset !== 'preview' && preset !== 'assets') || selectors.length !== 1) {
 
 const [scope] = selectors;
 const renderFlags = flags.filter((flag) => flag !== scope);
-const {helloRunOverlay} = sofaraway;
 const {durationInFrames, patterns, themes, softGrid} = workshop;
 const sharedCompositions = [
   ...Object.entries(patterns).flatMap(([pattern, slug]) =>
@@ -41,12 +40,14 @@ const sharedCompositions = [
     kind: 'soft-grid',
   })),
 ];
-const renderProject = scope === '--project=sofaraway' || scope === `--composition=${helloRunOverlay.id}`;
+const selectedProject = Object.values(sofaraway).filter(({id}) =>
+  scope === '--project=sofaraway' || scope === `--composition=${id}`,
+);
 const selectedShared = sharedCompositions.filter(({id, kind}) =>
   scope === '--shared' || scope === `--composition=${id}` || (scope === '--soft-grid' && kind === 'soft-grid'),
 );
 
-if (!renderProject && selectedShared.length === 0) {
+if (selectedProject.length === 0 && selectedShared.length === 0) {
   console.error(`Unknown export scope ${scope}\n${usage}`);
   process.exit(1);
 }
@@ -65,7 +66,7 @@ function runCli(command, ...args) {
   }
 }
 
-const outDir = renderProject ? 'out/sofaraway' : `out/shared/${preset}`;
+const outDir = selectedProject.length > 0 ? 'out/sofaraway' : `out/shared/${preset}`;
 const preview = preset === 'preview';
 const scale = preview ? '0.5' : '2';
 const crf = preview ? '18' : '14';
@@ -76,8 +77,7 @@ const bundleDir = mkdtempSync(join(tmpdir(), 'motion-studio-'));
 try {
   runCli('bundle', 'src/index.ts', `--out-dir=${bundleDir}`, '--disable-git-source');
 
-  if (renderProject) {
-    const {id, slug, previewSlug, stillFrame} = helloRunOverlay;
+  for (const {id, slug, previewSlug, stillFrame} of selectedProject) {
     if (preview) {
       const clip = `${outDir}/${previewSlug}.mp4`;
       console.log(`\n${id} → ${clip}`);

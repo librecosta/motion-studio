@@ -1,6 +1,6 @@
 # LibreCosta Motion Studio
 
-LibreCosta 使用 Remotion、React 和 TypeScript 在本地维护可复用的视频资产。共享资产包含深浅工坊背景，SoFarAway 项目包含 HelloRun 透明叠加层。
+LibreCosta 使用 Remotion、React 和 TypeScript 在本地维护可复用的视频资产。共享资产包含深浅工坊背景，SoFarAway 项目包含 HelloRun、AI 辅助开发和 Toy 发行包透明叠加层。
 
 ## 本地预览
 
@@ -12,7 +12,7 @@ npm run dev
 npm run typecheck
 ```
 
-Studio 左侧的 **Shared** 收录 Workshop 背景，**Projects → SoFarAway** 收录 `HelloRunOverlay`。可直接在 `render`、`still` 或目标导出命令中使用 Composition ID。
+Studio 左侧的 **Shared** 收录 Workshop 背景，**Projects → SoFarAway** 收录 SoFarAway 的透明叠加层。可直接在 `render`、`still` 或目标导出命令中使用 Composition ID。
 
 ## 目录与素材
 
@@ -22,7 +22,7 @@ Studio 左侧的 **Shared** 收录 Workshop 背景，**Projects → SoFarAway** 
 | `src/projects/sofaraway/` | SoFarAway 的 Composition、项目视觉和场景。 |
 | `public/shared/` | 可公开分发的共享素材。 |
 | `public/projects/sofaraway/` | 可公开分发的 SoFarAway 素材。 |
-| `public/local/sofaraway/` | 本地原始素材，包含 HelloRun 封面。由 Git 忽略。 |
+| `public/local/sofaraway/` | 本地原始素材，包含 HelloRun 封面和品牌图标。由 Git 忽略。 |
 | `out/shared/` | 共享资产的本地渲染结果。 |
 | `out/sofaraway/` | SoFarAway 项目的本地渲染结果。 |
 
@@ -46,10 +46,35 @@ Studio 左侧的 **Shared** 收录 Workshop 背景，**Projects → SoFarAway** 
 
 ```sh
 npm run export:assets -- --composition=HelloRunOverlay
-npm run preview -- --project=sofaraway
+npm run preview -- --composition=HelloRunOverlay
 ```
 
 输出保存在 `out/sofaraway/`。使用 MOV 叠加到 Premiere Pro 的现有视频轨上方。透明 PNG 是入场稳定后的画面，MP4 用于查看节奏，空白区域显示为黑色。
+
+## AI 辅助开发透明叠加层
+
+`AiAssistedDevelopmentOverlay` 为 1920 × 1080、30 fps、5 秒，用于“借助 DeepSeek 和 GPT”这句口播。将以下 SVG 原样保存到 `public/local/sofaraway/ai-marks/`。
+
+- `deepseek.svg` 使用蓝色鲸鱼图标 `ICON.svg`。 [DeepSeek 官方 SVG](https://raw.githubusercontent.com/deepseek-ai/awesome-deepseek-integration/main/docs/_logo%20svg/ICON.svg)
+- `openai-blossom.svg` 使用压缩包中的 `OpenAI-logos/SVGs/OAI_OpenAI-Blossom_White.svg`。 [OpenAI 官方标识包](https://cdn.openai.com/brand/openai-logos.zip)
+
+```sh
+npm run export:assets -- --composition=AiAssistedDevelopmentOverlay
+npm run preview -- --composition=AiAssistedDevelopmentOverlay
+```
+
+透明 MOV 和稳定帧 PNG 保存为 `out/sofaraway/ai-assisted-development-overlay.mov` 和 `.png`，H.264 预览保存为 `out/sofaraway/ai-assisted-development-preview.mp4`。
+
+## Toy 发行包透明叠加层
+
+`ToyReleasePackageOverlay` 为 1920 × 1080、30 fps、5 秒，用于 SoFarAway 宣传片 16–22 秒段落。等轴线框与图片轮廓的画法参考 Lucide 的两枚基础图标。 [Box](https://lucide.dev/icons/box) · [Image](https://lucide.dev/icons/image)
+
+```sh
+npm run export:assets -- --composition=ToyReleasePackageOverlay
+npm run preview -- --composition=ToyReleasePackageOverlay
+```
+
+透明 MOV 和 4.5 秒稳定帧 PNG 保存为 `out/sofaraway/toy-release-package-overlay.mov` 和 `.png`，H.264 预览保存为 `out/sofaraway/toy-release-package-preview.mp4`。
 
 ## M01-F1 Soft Grid Motion
 
