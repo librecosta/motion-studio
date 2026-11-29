@@ -1,6 +1,7 @@
 import type {CSSProperties} from 'react';
 import {AbsoluteFill} from 'remotion';
 import {z} from 'zod';
+import video from '../video.json';
 import catalog from './catalog.json';
 
 export const patterns = Object.keys(catalog.patterns) as (keyof typeof catalog.patterns)[];
@@ -49,7 +50,7 @@ function patternStyle(pattern: BackgroundProps['pattern'], palette: Palette): CS
   };
 }
 
-const {width, height} = catalog.video;
+const {width, height} = video;
 const cornerInset = {x: 146, y: 114};
 const cornerAnchors = [
   {x: cornerInset.x, y: cornerInset.y, sx: 1, sy: 1},

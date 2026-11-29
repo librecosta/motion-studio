@@ -1,0 +1,9 @@
+{
+  "helloRunOverlay": {
+    "id": "HelloRunOverlay",
+    "slug": "hellorun-overlay",
+    "previewSlug": "hellorun-preview",
+    "stillFrame": 36,
+    "durationInSeconds": 5
+  }
+}

@@ -1,18 +1,55 @@
 # LibreCosta Motion Studio
 
-使用 Remotion、React 和 TypeScript 在本地制作 SoFarAway 口播视频的工坊背景和透明叠加层。动态网格和四种静态纹样各有浅色和深色版，可直接铺在人物、录屏或字幕下方。
+LibreCosta 使用 Remotion、React 和 TypeScript 在本地维护可复用的视频资产。共享资产包含深浅工坊背景，SoFarAway 项目包含 HelloRun 透明叠加层。
+
+## 本地预览
+
+需要 Node.js 22 或以上版本及 npm。首次安装依赖和下载 Remotion 渲染浏览器需要联网。
+
+```sh
+npm ci
+npm run dev
+npm run typecheck
+```
+
+Studio 左侧的 **Shared** 收录 Workshop 背景，**Projects → SoFarAway** 收录 `HelloRunOverlay`。可直接在 `render`、`still` 或目标导出命令中使用 Composition ID。
+
+## 目录与素材
+
+| 路径 | 用途 |
+| --- | --- |
+| `src/shared/` | 默认画幅、共享字体和排版 Token、动画函数、通用组件及背景资产。 |
+| `src/projects/sofaraway/` | SoFarAway 的 Composition、项目视觉和场景。 |
+| `public/shared/` | 可公开分发的共享素材。 |
+| `public/projects/sofaraway/` | 可公开分发的 SoFarAway 素材。 |
+| `public/local/sofaraway/` | 本地原始素材，包含 HelloRun 封面。由 Git 忽略。 |
+| `out/shared/` | 共享资产的本地渲染结果。 |
+| `out/sofaraway/` | SoFarAway 项目的本地渲染结果。 |
+
+`src/shared/video.json` 定义默认画幅和帧率。使用 `public/` 下的素材时，向 `staticFile()` 传入相对于该目录的路径。素材和渲染结果的公开范围见 [第三方声明](THIRD_PARTY_NOTICES.md) 和 [品牌说明](TRADEMARKS.md)。
+
+### 迁移已有素材
+
+- 把 `public/local/hellorun/HelloRun.jpg` 复制到 `public/local/sofaraway/HelloRun.jpg`。保留原始封面和旧路径。
+- 如需归档旧背景输出，把 `out/preview/` 和 `out/assets/` 中的共享资产分别复制到 `out/shared/preview/` 和 `out/shared/assets/`。文件已存在时先比对，再决定是否需要另存。
+- 让 Premiere Pro 继续引用当前 MOV 的原路径。新的 HelloRun 输出使用 `out/sofaraway/`，历史 `out/hellorun/` 可保留供当前时间轴和基准检查使用。
+
+## 字体与排版
+
+`src/shared/typography/fonts.ts` 从本地安装包集中加载 Noto Sans SC Variable 和 Inter Variable。`tokens.ts` 定义字体职责、字重与字号。需要等宽排版时，导入 `src/shared/typography/jetbrains-mono.ts` 并使用等宽字体 Token。SoFarAway 可按实际需要引入 Chakra Petch 或 Rajdhani。
+
+字体版本由 `package-lock.json` 锁定，字形和 CSS 一起由本地 bundle 提供。依赖和渲染浏览器就绪后可离线渲染，Remotion 会等 CSS 字体就绪再捕获画面。 [Remotion 字体加载](https://www.remotion.dev/docs/fonts)
 
 ## HelloRun 透明叠加层
 
-将标题封面放在 `public/local/hellorun/HelloRun.jpg`，然后用 `npm run dev` 打开 Studio 并选择 `HelloRunOverlay`。构图为 1920 × 1080、30 fps、5 秒，入场于 0.90 秒完成，4.60 秒开始淡出。
+将标题封面放在 `public/local/sofaraway/HelloRun.jpg`。构图为 1920 × 1080、30 fps、5 秒，入场于 0.90 秒完成，4.60 秒开始淡出。
 
 ```sh
-npm run render -- HelloRunOverlay out/hellorun/hellorun-overlay.mov --codec=prores --prores-profile=4444 --pixel-format=yuva444p10le --image-format=png --color-space=bt709
-npm run still -- HelloRunOverlay out/hellorun/hellorun-overlay.png --frame=36 --image-format=png
-npm run render -- HelloRunOverlay out/hellorun/hellorun-preview.mp4 --codec=h264 --pixel-format=yuv420p --image-format=png --color-space=bt709
+npm run export:assets -- --composition=HelloRunOverlay
+npm run preview -- --project=sofaraway
 ```
 
-使用 MOV 叠加到 Premiere Pro 的现有视频轨上方。PNG 是入场稳定后的透明帧，MP4 用于查看节奏，空白区域按黑色显示。 [Remotion 透明视频导出](https://www.remotion.dev/docs/transparent-videos)
+输出保存在 `out/sofaraway/`。使用 MOV 叠加到 Premiere Pro 的现有视频轨上方。透明 PNG 是入场稳定后的画面，MP4 用于查看节奏，空白区域显示为黑色。
 
 ## M01-F1 Soft Grid Motion
 
@@ -23,7 +60,7 @@ npm run preview -- --soft-grid
 npm run export:assets -- --soft-grid
 ```
 
-这两条命令分别生成 960 × 540 和 3840 × 2160 的深浅 MP4。参数 `--soft-grid` 适用于两条批量命令。
+这两条命令分别在 `out/shared/preview/` 和 `out/shared/assets/` 生成 960 × 540 和 3840 × 2160 的深浅 MP4。
 
 ## 背景纹样
 
@@ -34,25 +71,25 @@ npm run export:assets -- --soft-grid
 | 工程主次网格 | `WorkshopEngineeringGridLight` / `WorkshopEngineeringGridDark` | 沿用 Blueprint Grid 的 20 px 小格与 100 px 主线。五小格一主线也符合 AutoCAD 默认主线频率。[Blueprint Grid 源码](https://github.com/LeaVerou/css3patterns/blob/98adf4d231ee9f50be2b9713cbb210606385732f/index.html#L298-L310) · [AutoCAD GRIDMAJOR](https://help.autodesk.com/cloudhelp/2022/ENU/AutoCAD-LT-MAC/files/GUID-94C8162E-B852-469D-B434-5BB822B0215C.htm) |
 | 等距点阵 | `WorkshopDotGridLight` / `WorkshopDotGridDark` | 沿用 Rhodia dotPad 的均匀灰点排布，映射到 26 px 视频间距。[Rhodia dotPad](https://rhodiapads.com/collections_boutique_dotPad.php) |
 
-## 本地预览与导出
+## 导出约定
 
-需要 Node.js 22 或以上版本及 npm。首次渲染时，Remotion 会下载本地渲染所需的浏览器。
+- 默认设计尺寸为 1920 × 1080，默认帧率为 30 fps。项目可根据 Premiere Pro 序列指定帧率。
+- 透明动效使用 ProRes 4444 MOV，像素格式 `yuva444p10le`，PNG 渲染帧，BT.709。
+- 静态透明资产使用 PNG，普通预览使用 H.264 MP4。
+- 默认无音轨。需要音频时由 Composition 和定向渲染命令指定。
 
-```sh
-npm ci
-npm run dev
-npm run typecheck
-npm run preview
-npm run export:assets
-```
-
-在 Remotion Studio 左侧选择背景。`preview` 输出到 `out/preview/`（960 × 540），`export:assets` 输出到 `out/assets/`（3840 × 2160）。默认批量导出全部背景的 MP4，并为静态纹样附带 PNG。MP4 均为 16 秒、30 fps、无音轨，可在剪辑时间线上首尾相接。
-
-单独渲染一个构图时，使用以下命令。
+`preview` 和 `export:assets` 要求显式选择一个范围。`--shared` 处理共享资产，`--project=sofaraway` 处理项目资产，`--composition=<ID>` 处理单个构图。`--soft-grid` 可选择两个 Soft Grid 版本。共享预览为 960 × 540，共享资产为 3840 × 2160，SoFarAway 的尺寸由项目构图决定。
 
 ```sh
-npm run still -- WorkshopCornerMarksDark out/corners.png --scale=2
-npm run render -- WorkshopGridCrossLight out/grid-cross-light.mp4 --scale=2
+npm run preview -- --shared
+npm run export:assets -- --composition=WorkshopGridCrossLight
 ```
 
-`src/workshop/catalog.json` 定义工程尺寸和各版颜色，`src/workshop/WorkshopBackground.tsx` 定义纹样。`out/` 与 `public/local/` 已加入 Git 忽略规则。
+使用 `render` 或 `still` 可覆盖输出路径或直接指定编码参数。
+
+```sh
+npm run render -- HelloRunOverlay out/sofaraway/hellorun-overlay.mov --codec=prores --prores-profile=4444 --pixel-format=yuva444p10le --image-format=png --color-space=bt709 --muted
+npm run still -- HelloRunOverlay out/sofaraway/hellorun-overlay.png --frame=36 --image-format=png
+```
+
+本地类型检查使用 `npm run typecheck`。视觉验收按改动范围导出对应 Composition，透明 MOV 可用 FFprobe 检查编码、尺寸、帧率和时长，再抽帧确认 Alpha 通道。 [Remotion 透明视频导出](https://www.remotion.dev/docs/transparent-videos)

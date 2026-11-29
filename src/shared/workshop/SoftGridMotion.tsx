@@ -20,7 +20,7 @@ function axisPositions(length: number, spacing: number, offset: number) {
 export function SoftGridMotion({theme, spacing}: SoftGridMotionProps) {
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
-  const loopFrames = catalog.video.durationInFrames;
+  const loopFrames = catalog.durationInFrames;
   const offset = ((frame % loopFrames) / loopFrames - 0.5) * spacing;
   const gridPath = [
     ...axisPositions(width, spacing, offset).map((x) => `M${x} 0V${height}`),

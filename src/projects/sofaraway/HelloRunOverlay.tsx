@@ -1,6 +1,6 @@
-import '@fontsource-variable/inter';
-import '@fontsource-variable/noto-sans-sc';
-import {AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {clampExtrapolation, easeOutProgress} from '../../shared/animation';
+import {typography} from '../../shared/typography/tokens';
 
 const metadata = [
   ['开发团队', 'HelloEnjoy'],
@@ -12,25 +12,20 @@ const metadata = [
 
 const ink = '#f4f0e9';
 const muted = '#c3bfb8';
-const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-
-function enter(time: number, start: number, end: number) {
-  return interpolate(time, [start, end], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
-}
 
 export function HelloRunOverlay() {
   const frame = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
   const time = frame / fps;
   const lastFrameTime = (durationInFrames - 1) / fps;
-  const fadeOut = interpolate(time, [4.6, lastFrameTime], [1, 0], clamp);
-  const picture = enter(time, 0.1, 0.55);
-  const heading = enter(time, 0.2, 0.57);
-  const rule = enter(time, 0.35, 0.68);
+  const fadeOut = interpolate(time, [4.6, lastFrameTime], [1, 0], clampExtrapolation);
+  const picture = easeOutProgress(time, 0.1, 0.55);
+  const heading = easeOutProgress(time, 0.2, 0.57);
+  const rule = easeOutProgress(time, 0.35, 0.68);
 
   return (
     <AbsoluteFill
-      style={{color: ink, fontFamily: '"Inter Variable", "Noto Sans SC Variable", sans-serif', opacity: enter(time, 0, 0.18) * fadeOut}}
+      style={{color: ink, fontFamily: typography.family.sans, fontWeight: typography.weight.regular, opacity: easeOutProgress(time, 0, 0.18) * fadeOut}}
     >
       <div
         style={{
@@ -52,21 +47,21 @@ export function HelloRunOverlay() {
           }}
         >
           <Img
-            src={staticFile('local/hellorun/HelloRun.jpg')}
+            src={staticFile('local/sofaraway/HelloRun.jpg')}
             alt="HelloRun 标题封面"
             style={{display: 'block', width: '100%', height: 'auto'}}
           />
-          <figcaption style={{marginTop: 55, color: '#aca9a4', fontSize: 28, lineHeight: '36px'}}>
+          <figcaption style={{marginTop: 55, color: '#aca9a4', fontSize: typography.size.caption, lineHeight: '36px'}}>
             HelloRun™ · HelloEnjoy
           </figcaption>
         </figure>
 
         <section aria-label="HelloRun 作品档案">
           <div style={{opacity: heading}}>
-            <p style={{margin: 0, color: muted, fontSize: 28, lineHeight: '36px', letterSpacing: '0.025em'}}>
+            <p style={{margin: 0, color: muted, fontSize: typography.size.caption, lineHeight: '36px', letterSpacing: '0.025em'}}>
               CREATIVE INSPIRATION
             </p>
-            <h1 style={{margin: '14px 0 0', fontSize: 92, fontWeight: 700, lineHeight: '100px', letterSpacing: '-0.035em'}}>
+            <h1 style={{margin: '14px 0 0', fontSize: typography.size.title, fontWeight: typography.weight.bold, lineHeight: '100px', letterSpacing: '-0.035em'}}>
               HelloRun
             </h1>
           </div>
@@ -80,12 +75,12 @@ export function HelloRunOverlay() {
               return (
                 <div
                   key={label}
-                  style={{display: 'grid', gridTemplateColumns: '172px 1fr', columnGap: 28, alignItems: 'baseline', opacity: enter(time, start, start + 0.15)}}
+                  style={{display: 'grid', gridTemplateColumns: '172px 1fr', columnGap: 28, alignItems: 'baseline', opacity: easeOutProgress(time, start, start + 0.15)}}
                 >
-                  <dt style={{color: muted, fontFamily: '"Noto Sans SC Variable", sans-serif', fontSize: 36, lineHeight: '58px'}}>
+                  <dt style={{color: muted, fontFamily: typography.family.chinese, fontSize: typography.size.label, lineHeight: '58px'}}>
                     {label}
                   </dt>
-                  <dd style={{margin: 0, fontSize: 40, lineHeight: '58px', fontVariantNumeric: 'tabular-nums'}}>
+                  <dd style={{margin: 0, fontSize: typography.size.body, lineHeight: '58px', fontVariantNumeric: 'tabular-nums'}}>
                     {value}
                   </dd>
                 </div>
