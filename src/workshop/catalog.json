@@ -1,0 +1,27 @@
+{
+  "video": {"width": 1920, "height": 1080, "fps": 30, "durationInFrames": 480},
+  "patterns": {
+    "GridCross": "grid-cross",
+    "CornerMarks": "corner-marks",
+    "EngineeringGrid": "engineering-grid",
+    "DotGrid": "dot-grid"
+  },
+  "themes": {
+    "Light": {
+      "canvas": "#edf0f3",
+      "grid": "#d5dce3",
+      "cross": "#aebbc7",
+      "corner": "#78899b",
+      "major": "#bbc7d2",
+      "dot": "#abb9c6"
+    },
+    "Dark": {
+      "canvas": "#151a20",
+      "grid": "#232b34",
+      "cross": "#3d4a58",
+      "corner": "#607488",
+      "major": "#374451",
+      "dot": "#3b4a59"
+    }
+  }
+}

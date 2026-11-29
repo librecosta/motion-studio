@@ -1,81 +1,84 @@
-import {AbsoluteFill, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import type {CSSProperties} from 'react';
+import {AbsoluteFill} from 'remotion';
 import {z} from 'zod';
-import {workshop as w, workshopLoopSeconds} from './tokens';
+import catalog from './catalog.json';
+
+export const patterns = Object.keys(catalog.patterns) as (keyof typeof catalog.patterns)[];
+export const themes = Object.keys(catalog.themes) as (keyof typeof catalog.themes)[];
 
 export const backgroundSchema = z.object({
-  detail: z.number().min(0).max(1),
-  motion: z.number().min(0).max(1),
+  pattern: z.enum(patterns),
+  theme: z.enum(themes),
 });
 
-type BackgroundProps = Partial<z.infer<typeof backgroundSchema>>;
+type BackgroundProps = z.infer<typeof backgroundSchema>;
+type Palette = (typeof catalog.themes)[BackgroundProps['theme']];
 
-const grid = (step: number, alpha: number) => ({
-  backgroundImage: [
-    `linear-gradient(to right, color-mix(in srgb, ${w.drafting} ${alpha}%, transparent) 1px, transparent 1px)`,
-    `linear-gradient(to bottom, color-mix(in srgb, ${w.drafting} ${alpha}%, transparent) 1px, transparent 1px)`,
-  ].join(', '),
-  backgroundSize: `${step}px ${step}px`,
-  backgroundPosition: '96px 84px',
-});
+function svgTile(size: number, markup: string) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">${markup}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
 
-const ruler = Array.from({length: 13}, (_, index) => index * 12);
+function patternStyle(pattern: BackgroundProps['pattern'], palette: Palette): CSSProperties {
+  if (pattern === 'EngineeringGrid') {
+    // Match the Blueprint grid geometry and keep thin minor lines visible at half scale.
+    return {
+      backgroundImage: svgTile(100, `
+        <path d="M19.5 0V100 M39.5 0V100 M59.5 0V100 M79.5 0V100 M0 19.5H100 M0 39.5H100 M0 59.5H100 M0 79.5H100" stroke="${palette.grid}"/>
+        <path d="M99 0V100 M0 99H100" stroke="${palette.major}" stroke-width="2"/>
+      `),
+      backgroundSize: '100px 100px',
+    };
+  }
 
-export function WorkshopBackground({detail = 1, motion = 1}: BackgroundProps) {
-  const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const loopFrames = workshopLoopSeconds * fps;
-  const phase = (2 * Math.PI * (frame % loopFrames)) / loopFrames;
-  // Periodic offsets keep both position and velocity continuous on the seam.
-  const driftX = Math.sin(phase) * 17 * motion;
-  const driftY = Math.sin(phase * 2) * 4 * motion;
+  if (pattern === 'DotGrid') {
+    return {
+      backgroundImage: svgTile(26, `<circle cx="13" cy="13" r="1.6" fill="${palette.dot}"/>`),
+      backgroundSize: '26px 26px',
+    };
+  }
+
+  // LibreCosta website tile and lattice origin, with stroke colors adapted for video.
+  return {
+    backgroundImage: svgTile(104, `
+      <path d="M.5 0V104 M26.5 0V104 M52.5 0V104 M78.5 0V104 M0 .5H104 M0 26.5H104 M0 52.5H104 M0 78.5H104" stroke="${palette.grid}"/>
+      <path d="M18.5 78.5h16m-8-8v16" stroke="${palette.cross}"/>
+    `),
+    backgroundPosition: '9px 7px',
+    backgroundSize: '104px 104px',
+  };
+}
+
+const {width, height} = catalog.video;
+const cornerInset = {x: 146, y: 114};
+const cornerAnchors = [
+  {x: cornerInset.x, y: cornerInset.y, sx: 1, sy: 1},
+  {x: width - cornerInset.x, y: cornerInset.y, sx: -1, sy: 1},
+  {x: cornerInset.x, y: height - cornerInset.y, sx: 1, sy: -1},
+  {x: width - cornerInset.x, y: height - cornerInset.y, sx: -1, sy: -1},
+];
+
+function CornerMarks({color}: {color: string}) {
+  return (
+    <svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round">
+      {cornerAnchors.map(({x, y, sx, sy}) => (
+        // Fold the website’s StudioProfileMark around the diamond center (44, 42).
+        <path
+          key={`${x}-${y}`}
+          transform={`translate(${x} ${y}) scale(${sx} ${sy}) translate(-44 -42)`}
+          d="M0 42H36 M52 42H220 M44 0V34 M44 50V120 M44 34L52 42L44 50L36 42Z"
+        />
+      ))}
+    </svg>
+  );
+}
+
+export function WorkshopBackground({pattern, theme}: BackgroundProps) {
+  const palette = catalog.themes[theme];
 
   return (
-    <AbsoluteFill aria-hidden="true" style={{background: w.paper, overflow: 'hidden'}}>
-      <AbsoluteFill
-        style={{background: 'linear-gradient(142deg, #e8ebee 0%, transparent 39%, #ffffff40 78%, #e7eaee 100%)'}}
-      />
-      <AbsoluteFill style={{backgroundImage: `url(${staticFile('workshop/paper-grain.png')})`}} />
-      <AbsoluteFill
-        style={{
-          opacity: detail,
-          maskImage: 'radial-gradient(ellipse at 50% 55%, transparent 20%, #000 95%)',
-        }}
-      >
-        <AbsoluteFill style={grid(24, 10)} />
-        <AbsoluteFill style={grid(144, 15)} />
-      </AbsoluteFill>
-      <svg
-        width="100%"
-        height="100%"
-        viewBox="0 0 1920 1080"
-        style={{position: 'absolute', inset: 0, opacity: detail, pointerEvents: 'none'}}
-        fill="none"
-        stroke={w.drafting}
-      >
-        <path
-          d="M96 84h168m-168 0v150M1824 84h-124m124 0v116M96 996h120m-120 0v-100m1728 100h-142m142 0v-124"
-          strokeOpacity={0.42}
-        />
-        <path d="M96 276v510m1728-528v508M336 84h1248M348 996h1224" strokeOpacity={0.13} />
-        <path d="M144 84v168h132m1428 492h72v252M96 324h96m1584 516h48" strokeOpacity={0.25} />
-        <g strokeOpacity={0.43}>
-          {ruler.map((offset, index) => (
-            <path key={offset} d={`M${120 + offset} 84v${index % 4 === 0 ? 11 : 5}m${1680 - 2 * offset} 902v${index % 4 === 0 ? 11 : 5}`} />
-          ))}
-          <path d="M84 84h24m-12-12v24m1716-12h24m-12-12v24M84 996h24m-12-12v24m1716-12h24m-12-12v24" />
-        </g>
-        <g transform={`translate(${driftX} ${driftY})`} strokeOpacity={0.26}>
-          <path d="M1330 84v114h398m-451-44h367l84 44" />
-          <path d="M1330 154h104m44 44h112" strokeDasharray="4 8" />
-          <circle cx="1330" cy="154" r="5" fill={w.paper} />
-          <path d="M1728 190v16m-8-8h16" />
-        </g>
-        <g transform={`translate(${-driftX * 0.64} ${-driftY})`} strokeOpacity={0.25}>
-          <path d="M155 920h352l85-85h96m-462 61h257l59-61" />
-          <path d="M226 920v76m281-76v76M592 835v85h50" strokeDasharray="4 8" />
-          <circle cx="507" cy="920" r="5" fill={w.paper} />
-        </g>
-      </svg>
+    <AbsoluteFill aria-hidden="true" style={{backgroundColor: palette.canvas, ...patternStyle(pattern, palette)}}>
+      {pattern === 'CornerMarks' && <CornerMarks color={palette.corner} />}
     </AbsoluteFill>
   );
 }
