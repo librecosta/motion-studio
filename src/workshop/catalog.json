@@ -6,6 +6,11 @@
     "EngineeringGrid": "engineering-grid",
     "DotGrid": "dot-grid"
   },
+  "softGrid": {
+    "id": "WorkshopSoftGridMotion",
+    "slug": "soft-grid-motion",
+    "backgrounds": {"Light": "#eef0f2", "Dark": "#191c20"}
+  },
   "themes": {
     "Light": {
       "canvas": "#edf0f3",

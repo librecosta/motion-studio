@@ -7,10 +7,12 @@ import catalog from '../src/workshop/catalog.json' with {type: 'json'};
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const cli = fileURLToPath(new URL('./remotion-cli.js', import.meta.resolve('@remotion/cli/package.json')));
-const [preset, ...stillFlags] = process.argv.slice(2);
+const [preset, ...flags] = process.argv.slice(2);
+const softGridOnly = flags.includes('--soft-grid');
+const renderFlags = flags.filter((flag) => flag !== '--soft-grid');
 
 if (preset !== 'preview' && preset !== 'assets') {
-  console.error('Usage: node scripts/export-assets.mjs <preview|assets> [Remotion still flags]');
+  console.error('Usage: node scripts/export-assets.mjs <preview|assets> [--soft-grid] [Remotion flags]');
   process.exit(1);
 }
 
@@ -26,7 +28,7 @@ function runCli(command, ...args) {
   }
 }
 
-const {video, patterns, themes} = catalog;
+const {video, patterns, themes, softGrid} = catalog;
 const outDir = `out/${preset}`;
 const preview = preset === 'preview';
 const scale = preview ? '0.5' : '2';
@@ -38,7 +40,8 @@ const bundleDir = mkdtempSync(join(tmpdir(), 'motion-studio-'));
 try {
   runCli('bundle', 'src/index.ts', `--out-dir=${bundleDir}`, '--disable-git-source');
 
-  for (const [pattern, slug] of Object.entries(patterns)) {
+  const staticPatterns = softGridOnly ? [] : Object.entries(patterns);
+  for (const [pattern, slug] of staticPatterns) {
     for (const theme of Object.keys(themes)) {
       const id = `Workshop${pattern}${theme}`;
       const stem = `${outDir}/${slug}-${theme.toLowerCase()}`;
@@ -46,7 +49,7 @@ try {
       const clip = `${stem}.mp4`;
 
       console.log(`\n${id} → ${still}, ${clip}`);
-      runCli('still', bundleDir, id, still, '--frame=0', `--scale=${scale}`, ...stillFlags);
+      runCli('still', bundleDir, id, still, '--frame=0', `--scale=${scale}`, ...renderFlags);
 
       // Repeat the rendered still to avoid opening Chromium for identical frames.
       runCli('ffmpeg',
@@ -60,6 +63,18 @@ try {
         '-movflags', '+faststart', clip,
       );
     }
+  }
+
+  for (const theme of Object.keys(softGrid.backgrounds)) {
+    const id = `${softGrid.id}${theme}`;
+    const clip = `${outDir}/${softGrid.slug}-${theme.toLowerCase()}.mp4`;
+
+    console.log(`\n${id} → ${clip}`);
+    runCli('render', bundleDir, id, clip,
+      // Preserve the faint one-pixel lines when the preview is rendered at half scale.
+      '--codec=h264', `--scale=${scale}`, '--crf=8', '--x264-preset=fast',
+      '--color-space=bt709', '--image-format=png', ...renderFlags,
+    );
   }
 } finally {
   rmSync(bundleDir, {recursive: true, force: true});

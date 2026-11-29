@@ -1,6 +1,17 @@
 # LibreCosta Motion Studio
 
-使用 Remotion、React 和 TypeScript 在本地制作 SoFarAway 口播视频的工坊背景。四种纹样各有浅色和深色版。画面只包含底色和定位图形，可直接铺在人物、录屏或字幕下方。
+使用 Remotion、React 和 TypeScript 在本地制作 SoFarAway 口播视频的工坊背景。动态网格和四种静态纹样各有浅色和深色版，可直接铺在人物、录屏或字幕下方。
+
+## M01-F1 Soft Grid Motion
+
+在 Studio 选择 `WorkshopSoftGridMotionLight` 或 `WorkshopSoftGridMotionDark`，可通过 `spacing` 调整网格间距。默认间距为 128 px，细线不透明度为 5%。网格在 16 秒内匀速向右下移动一格。
+
+```sh
+npm run preview -- --soft-grid
+npm run export:assets -- --soft-grid
+```
+
+这两条命令分别生成 960 × 540 和 3840 × 2160 的深浅 MP4。参数 `--soft-grid` 适用于两条批量命令。
 
 ## 背景纹样
 
@@ -23,7 +34,7 @@ npm run preview
 npm run export:assets
 ```
 
-在 Remotion Studio 左侧选择背景。`preview` 将八款 PNG 和 MP4 输出到 `out/preview/`（960 × 540）。`export:assets` 将 4K PNG 和 MP4 输出到 `out/assets/`（3840 × 2160）。所有 MP4 均为 16 秒、30 fps、无音轨，图案位置和颜色全程固定。可在剪辑软件中直接延长 PNG，也可以把 MP4 首尾相接。
+在 Remotion Studio 左侧选择背景。`preview` 输出到 `out/preview/`（960 × 540），`export:assets` 输出到 `out/assets/`（3840 × 2160）。默认批量导出全部背景的 MP4，并为静态纹样附带 PNG。MP4 均为 16 秒、30 fps、无音轨，可在剪辑时间线上首尾相接。
 
 单独渲染一个构图时，使用以下命令。
 
