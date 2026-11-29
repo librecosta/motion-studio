@@ -1,6 +1,18 @@
 # LibreCosta Motion Studio
 
-使用 Remotion、React 和 TypeScript 在本地制作 SoFarAway 口播视频的工坊背景。动态网格和四种静态纹样各有浅色和深色版，可直接铺在人物、录屏或字幕下方。
+使用 Remotion、React 和 TypeScript 在本地制作 SoFarAway 口播视频的工坊背景和透明叠加层。动态网格和四种静态纹样各有浅色和深色版，可直接铺在人物、录屏或字幕下方。
+
+## HelloRun 透明叠加层
+
+将标题封面放在 `public/local/hellorun/HelloRun.jpg`，然后用 `npm run dev` 打开 Studio 并选择 `HelloRunOverlay`。构图为 1920 × 1080、30 fps、5 秒，入场于 0.90 秒完成，4.60 秒开始淡出。
+
+```sh
+npm run render -- HelloRunOverlay out/hellorun/hellorun-overlay.mov --codec=prores --prores-profile=4444 --pixel-format=yuva444p10le --image-format=png --color-space=bt709
+npm run still -- HelloRunOverlay out/hellorun/hellorun-overlay.png --frame=36 --image-format=png
+npm run render -- HelloRunOverlay out/hellorun/hellorun-preview.mp4 --codec=h264 --pixel-format=yuv420p --image-format=png --color-space=bt709
+```
+
+使用 MOV 叠加到 Premiere Pro 的现有视频轨上方。PNG 是入场稳定后的透明帧，MP4 用于查看节奏，空白区域按黑色显示。 [Remotion 透明视频导出](https://www.remotion.dev/docs/transparent-videos)
 
 ## M01-F1 Soft Grid Motion
 
