@@ -76,6 +76,23 @@ npm run preview -- --composition=ToyReleasePackageOverlay
 
 透明 MOV 和 4.5 秒稳定帧 PNG 保存为 `out/sofaraway/toy-release-package-overlay.mov` 和 `.png`，H.264 预览保存为 `out/sofaraway/toy-release-package-preview.mp4`。
 
+## 玩法模式和 Toy 功能叠加层
+
+在 Studio 的 **Projects → SoFarAway** 中选择 `GameModesOverlay`（5 秒）或 `ToyFeaturesOverlay`（8 秒）。两者沿用 HelloRun 的中英文信息层级和克制入场。Toy 功能图沿用其原图加说明的排版，右栏把四张成绩卡错位展开。
+
+玩法模式的三个线性图标参考 Lucide 的计量表、山峰和飞机，用于区分分数挑战、沿途观光和自动飞行。 [Gauge](https://lucide.dev/icons/gauge) · [Mountain Snow](https://lucide.dev/icons/mountain-snow) · [Plane](https://lucide.dev/icons/plane)
+
+将 `sofaraway-gameplay-assets.zip` 的内容原样解压到 `public/local/sofaraway/gameplay/`。`screenshots/` 和 `archives/` 提供 Toy 功能叠加层的素材。排行榜和云存档原图使用演示数据，画面上标有「功能演示」。`videos/` 中的玩法视频可直接导入 Premiere Pro。
+
+```sh
+npm run export:assets -- --composition=GameModesOverlay
+npm run preview -- --composition=GameModesOverlay
+npm run export:assets -- --composition=ToyFeaturesOverlay
+npm run preview -- --composition=ToyFeaturesOverlay
+```
+
+`out/sofaraway/` 中的 `game-modes-overlay` 和 `toy-features-overlay` 各有透明 `.mov` 和稳定帧 `.png`，动态预览为 `game-modes-preview.mp4` 和 `toy-features-preview.mp4`。原始素材与导出文件均由 Git 忽略。
+
 ## M01-F1 Soft Grid Motion
 
 在 Studio 选择 `WorkshopSoftGridMotionLight` 或 `WorkshopSoftGridMotionDark`，可通过 `spacing` 调整网格间距。默认间距为 128 px，细线不透明度为 5%。网格在 16 秒内匀速向右下移动一格。

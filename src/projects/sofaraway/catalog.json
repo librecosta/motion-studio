@@ -19,5 +19,19 @@
     "previewSlug": "toy-release-package-preview",
     "stillFrame": 135,
     "durationInSeconds": 5
+  },
+  "gameModesOverlay": {
+    "id": "GameModesOverlay",
+    "slug": "game-modes-overlay",
+    "previewSlug": "game-modes-preview",
+    "stillFrame": 90,
+    "durationInSeconds": 5
+  },
+  "toyFeaturesOverlay": {
+    "id": "ToyFeaturesOverlay",
+    "slug": "toy-features-overlay",
+    "previewSlug": "toy-features-preview",
+    "stillFrame": 120,
+    "durationInSeconds": 8
   }
 }
