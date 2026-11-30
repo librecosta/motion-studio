@@ -33,5 +33,16 @@
     "previewSlug": "toy-features-preview",
     "stillFrame": 120,
     "durationInSeconds": 8
+  },
+  "projectClosingOverlay": {
+    "id": "ProjectClosingOverlay",
+    "slug": "project-closing-overlay",
+    "previewSlug": "project-closing-preview",
+    "stills": [
+      {"slug": "project-closing-identity", "frame": 120},
+      {"slug": "project-closing-open-source", "frame": 330},
+      {"slug": "project-closing-play", "frame": 480}
+    ],
+    "durationInSeconds": 21
   }
 }

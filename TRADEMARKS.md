@@ -5,3 +5,5 @@ LibreCosta、Motion Studio 与 SoFarAway 在本仓库中用于标明组织、工
 HelloRun、HelloEnjoy 及截图中所见的名称、标识和视觉素材，权利归各自权利人。`HelloRunOverlay` 中的名称及署名用于介绍作品与标识来源。封面放在项目的本地素材目录，公开分发截图、标志或包含这些元素的成片时应确认相应授权。 [第三方声明](THIRD_PARTY_NOTICES.md)
 
 `AiAssistedDevelopmentOverlay` 使用 DeepSeek 鲸鱼图标和 OpenAI Blossom 介绍 SoFarAway 开发中使用的工具。标识权利归各自品牌，原始 SVG 放在 Git 忽略的 `public/local/sofaraway/ai-marks/`。 [DeepSeek 标识指南](https://github.com/deepseek-ai/awesome-deepseek-integration/blob/main/docs/_logo%20svg/guidelines.md) · [OpenAI 品牌指南](https://openai.com/brand/)
+
+`ProjectClosingOverlay` 使用 GitHub 官方白色 Invertocat 标明项目仓库地址。原始 SVG 放在 Git 忽略的 `public/local/sofaraway/closing/`。 [GitHub 标识指南](https://brand.github.com/foundations/logo)

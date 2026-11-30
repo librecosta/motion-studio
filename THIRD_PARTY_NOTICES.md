@@ -11,7 +11,7 @@ LibreCosta 原创代码采用 [BSD-3-Clause](LICENSE)。下列软件、字体和
 
 通过 Fontsource 使用的 Inter Variable、Noto Sans SC Variable 和按需加载的 JetBrains Mono Variable 均采用 SIL Open Font License 1.1。版权声明与完整条款随各自的 npm 包提供。 [Inter 许可证](https://github.com/rsms/inter/blob/master/LICENSE.txt) · [Noto CJK Sans 许可证](https://github.com/notofonts/noto-cjk/blob/main/Sans/LICENSE) · [JetBrains Mono 许可证](https://github.com/JetBrains/JetBrainsMono/blob/master/OFL.txt)
 
-Chakra Petch 和 Rajdhani 可按项目需求引入，同样采用 SIL OFL 1.1。分发字库时保留对应版权声明和许可文本。 [Chakra Petch 许可证](https://github.com/google/fonts/blob/main/ofl/chakrapetch/OFL.txt) · [Rajdhani 许可证](https://github.com/google/fonts/blob/main/ofl/rajdhani/OFL.txt)
+SoFarAway 片尾通过 Fontsource 本地加载 Chakra Petch 的 Latin Bold，采用 SIL OFL 1.1。Rajdhani 同样采用 SIL OFL 1.1，可按项目需求引入。分发字库时保留对应版权声明和许可文本。 [Chakra Petch 许可证](https://github.com/google/fonts/blob/main/ofl/chakrapetch/OFL.txt) · [Rajdhani 许可证](https://github.com/google/fonts/blob/main/ofl/rajdhani/OFL.txt)
 
 ## 素材与渲染
 

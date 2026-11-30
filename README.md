@@ -93,6 +93,19 @@ npm run preview -- --composition=ToyFeaturesOverlay
 
 `out/sofaraway/` 中的 `game-modes-overlay` 和 `toy-features-overlay` 各有透明 `.mov` 和稳定帧 `.png`，动态预览为 `game-modes-preview.mp4` 和 `toy-features-preview.mp4`。原始素材与导出文件均由 Git 忽略。
 
+## SoFarAway 项目片尾
+
+在 Studio 的 **Projects → SoFarAway** 中选择 `ProjectClosingOverlay`。默认 21 秒，`openSourceAt` 和 `playAt` 可在 Props 中调整，单位为秒，默认为 `9` 和 `13`。作品主标题使用项目本地加载的 Chakra Petch Bold，其他文案沿用共享 Inter 和 Noto Sans SC。双入口沿用玩法模式的线性图标与居中排版。 [Lucide 浏览器图示](https://lucide.dev/icons/panels-top-left) · [Lucide 游戏手柄图示](https://lucide.dev/icons/gamepad-2)
+
+从官方标识包取出 `GitHub Logos/SVG/GitHub_Invertocat_White.svg`，原样保存到 Git 忽略的 `public/local/sofaraway/closing/github-mark.svg`。 [GitHub 官方标识包](https://brand.github.com/GitHub_Logos.zip)
+
+```sh
+npm run export:assets -- --composition=ProjectClosingOverlay
+npm run preview -- --composition=ProjectClosingOverlay
+```
+
+输出位于 `out/sofaraway/`，包含 `project-closing-overlay.mov`、`project-closing-preview.mp4`，以及三幕稳定帧 `project-closing-identity.png`、`project-closing-open-source.png` 和 `project-closing-play.png`。三张 PNG 对应默认时序的 4、11、16 秒。调整切点后，可用 `npm run still` 的 `--frame` 和 `--props` 指定新时序下的截图帧。
+
 ## M01-F1 Soft Grid Motion
 
 在 Studio 选择 `WorkshopSoftGridMotionLight` 或 `WorkshopSoftGridMotionDark`，可通过 `spacing` 调整网格间距。默认间距为 128 px，细线不透明度为 5%。网格在 16 秒内匀速向右下移动一格。

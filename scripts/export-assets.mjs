@@ -77,7 +77,7 @@ const bundleDir = mkdtempSync(join(tmpdir(), 'motion-studio-'));
 try {
   runCli('bundle', 'src/index.ts', `--out-dir=${bundleDir}`, '--disable-git-source');
 
-  for (const {id, slug, previewSlug, stillFrame} of selectedProject) {
+  for (const {id, slug, previewSlug, stillFrame, stills = [{slug, frame: stillFrame}]} of selectedProject) {
     if (preview) {
       const clip = `${outDir}/${previewSlug}.mp4`;
       console.log(`\n${id} → ${clip}`);
@@ -86,13 +86,15 @@ try {
       );
     } else {
       const clip = `${outDir}/${slug}.mov`;
-      const still = `${outDir}/${slug}.png`;
-      console.log(`\n${id} → ${clip}, ${still}`);
+      const images = stills.map(({slug: imageSlug, frame}) => ({file: `${outDir}/${imageSlug}.png`, frame}));
+      console.log(`\n${id} → ${[clip, ...images.map(({file}) => file)].join(', ')}`);
       runCli('render', bundleDir, id, clip,
         '--codec=prores', '--prores-profile=4444', '--pixel-format=yuva444p10le',
         '--image-format=png', '--color-space=bt709', '--muted', ...renderFlags,
       );
-      runCli('still', bundleDir, id, still, `--frame=${stillFrame}`, '--image-format=png', ...renderFlags);
+      for (const {file, frame} of images) {
+        runCli('still', bundleDir, id, file, `--frame=${frame}`, '--image-format=png', ...renderFlags);
+      }
     }
   }
 
