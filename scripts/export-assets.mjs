@@ -1,9 +1,10 @@
 import {spawnSync} from 'node:child_process';
-import {mkdirSync, mkdtempSync, rmSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import sofaraway from '../src/projects/sofaraway/catalog.json' with {type: 'json'};
+import brandIdent from '../src/shared/brand/catalog.json' with {type: 'json'};
 import video from '../src/shared/video.json' with {type: 'json'};
 import workshop from '../src/shared/workshop/catalog.json' with {type: 'json'};
 
@@ -46,8 +47,9 @@ const selectedProject = Object.values(sofaraway).filter(({id}) =>
 const selectedShared = sharedCompositions.filter(({id, kind}) =>
   scope === '--shared' || scope === `--composition=${id}` || (scope === '--soft-grid' && kind === 'soft-grid'),
 );
+const selectedBrandIdent = scope === '--shared' || scope === `--composition=${brandIdent.id}`;
 
-if (selectedProject.length === 0 && selectedShared.length === 0) {
+if (selectedProject.length === 0 && selectedShared.length === 0 && !selectedBrandIdent) {
   console.error(`Unknown export scope ${scope}\n${usage}`);
   process.exit(1);
 }
@@ -71,8 +73,55 @@ const preview = preset === 'preview';
 const scale = preview ? '0.5' : '2';
 const crf = preview ? '18' : '14';
 
-mkdirSync(join(root, outDir), {recursive: true});
+if (selectedProject.length > 0 || selectedShared.length > 0) {
+  mkdirSync(join(root, outDir), {recursive: true});
+}
 const bundleDir = mkdtempSync(join(tmpdir(), 'motion-studio-'));
+
+function exportBrandIdent() {
+  const brandDir = 'out/shared/brand';
+  const stem = `${brandDir}/${brandIdent.slug}`;
+  const resolution = preview ? '1080p' : '4k';
+  const pictureFlags = ['--image-format=png', '--color-space=bt709', '--muted'];
+  // Preset filenames describe fixed variants and formats. Keep execution options such as concurrency.
+  const presetFlags = new Set([
+    '--props', '--codec', '--pixel-format', '--prores-profile', '--image-format', '--color-space',
+    '--scale', '--width', '--height', '--fps', '--duration', '--frame', '--frames', '--every-nth-frame',
+    '--sequence', '--no-sequence', '--crf', '--video-bitrate', '--muted', '--no-muted',
+    '--enforce-audio-track', '--no-enforce-audio-track',
+  ]);
+  const brandFlags = renderFlags.filter((flag, index) =>
+    !presetFlags.has(flag.split('=', 1)[0]) && (flag.startsWith('-') || !presetFlags.has(renderFlags[index - 1])),
+  );
+
+  mkdirSync(join(root, brandDir), {recursive: true});
+  for (const theme of ['dark', 'light']) {
+    const propsFile = join(bundleDir, `ident-${theme}.json`);
+    writeFileSync(propsFile, JSON.stringify({theme, transparent: false, showTagline: true}));
+    const props = `--props=${propsFile}`;
+    const clip = `${stem}-${theme}-${resolution}.mp4`;
+    console.log(`\n${brandIdent.id} → ${clip}`);
+    runCli('render', bundleDir, brandIdent.id, clip,
+      '--codec=h264', '--pixel-format=yuv420p', `--scale=${preview ? 1 : 2}`, `--crf=${preview ? 18 : 12}`,
+      ...pictureFlags, props, ...brandFlags,
+    );
+    if (preview) continue;
+
+    const still = `${stem}-${theme}.png`;
+    const foreground = theme === 'dark' ? 'light' : 'dark';
+    const alphaPropsFile = join(bundleDir, `ident-${theme}-transparent.json`);
+    writeFileSync(alphaPropsFile, JSON.stringify({theme, transparent: true, showTagline: true}));
+    const alphaClip = `${stem}-transparent-${foreground}.mov`;
+    console.log(`\n${brandIdent.id} → ${still}, ${alphaClip}`);
+    runCli('still', bundleDir, brandIdent.id, still,
+      `--frame=${brandIdent.stillFrame}`, '--image-format=png', '--scale=1', props, ...brandFlags,
+    );
+    runCli('render', bundleDir, brandIdent.id, alphaClip,
+      '--codec=prores', '--prores-profile=4444', '--pixel-format=yuva444p10le', '--scale=1',
+      ...pictureFlags, `--props=${alphaPropsFile}`, ...brandFlags,
+    );
+  }
+}
 
 try {
   runCli('bundle', 'src/index.ts', `--out-dir=${bundleDir}`, '--disable-git-source');
@@ -126,6 +175,10 @@ try {
         '--color-space=bt709', '--image-format=png', '--muted', ...renderFlags,
       );
     }
+  }
+
+  if (selectedBrandIdent) {
+    exportBrandIdent();
   }
 } finally {
   rmSync(bundleDir, {recursive: true, force: true});

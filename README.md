@@ -106,6 +106,19 @@ npm run preview -- --composition=ProjectClosingOverlay
 
 输出位于 `out/sofaraway/`，包含 `project-closing-overlay.mov`、`project-closing-preview.mp4`，以及三幕稳定帧 `project-closing-identity.png`、`project-closing-open-source.png` 和 `project-closing-play.png`。三张 PNG 对应默认时序的 4、11、16 秒。调整切点后，可用 `npm run still` 的 `--frame` 和 `--props` 指定新时序下的截图帧。
 
+## LibreCosta Studio Ident
+
+在 Studio 的 **Shared → Brand** 中选择 `LibreCostaStudioIdent`。画面为 1920 × 1080、30 fps、5 秒。`theme` 控制深浅主题，`transparent` 控制背景填色，`showTagline` 控制标语。透明模式沿用主题的前景色，`dark` 主题对应浅色前景，`light` 主题对应深色前景。
+
+From the Quiet 按分镜用一道柔边遮罩向右显露虎鲸，随后淡入原始字标与 Inter Regular 单行标语。A24 参考的是轮廓承担品牌辨识，August Night 参考的是从容揭示和留白。 [A24 / GrandArmy](https://vimeo.com/76374378) · [August Night / GrandArmy](https://www.grand-army.com/projects/august-night/)
+
+```sh
+npm run preview -- --composition=LibreCostaStudioIdent
+npm run export:assets -- --composition=LibreCostaStudioIdent
+```
+
+文件保存在 `out/shared/brand/`。预览命令输出深浅两版 1080p H.264，资产命令输出深浅两版 4K H.264、3.2 秒稳定帧 PNG，以及浅色与深色前景两版透明 ProRes 4444 MOV。品牌母稿来源和使用范围见 [品牌说明](TRADEMARKS.md)。
+
 ## M01-F1 Soft Grid Motion
 
 在 Studio 选择 `WorkshopSoftGridMotionLight` 或 `WorkshopSoftGridMotionDark`，可通过 `spacing` 调整网格间距。默认间距为 128 px，细线不透明度为 5%。网格在 16 秒内匀速向右下移动一格。
@@ -133,7 +146,7 @@ npm run export:assets -- --soft-grid
 - 静态透明资产使用 PNG，普通预览使用 H.264 MP4。
 - 默认无音轨。需要音频时由 Composition 和定向渲染命令指定。
 
-`preview` 和 `export:assets` 要求显式选择一个范围。`--shared` 处理共享资产，`--project=sofaraway` 处理项目资产，`--composition=<ID>` 处理单个构图。`--soft-grid` 可选择两个 Soft Grid 版本。共享预览为 960 × 540，共享资产为 3840 × 2160，SoFarAway 的尺寸由项目构图决定。
+`preview` 和 `export:assets` 要求显式选择一个范围。`--shared` 处理共享资产，`--project=sofaraway` 处理项目资产，`--composition=<ID>` 处理单个构图。`--soft-grid` 可选择两个 Soft Grid 版本。Workshop 背景预览为 960 × 540，正式输出为 3840 × 2160。品牌片尾的规格见上文，SoFarAway 的尺寸由项目构图决定。
 
 ```sh
 npm run preview -- --shared
